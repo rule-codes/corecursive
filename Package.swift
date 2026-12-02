@@ -7,7 +7,7 @@ let package = Package(
     name: "corecursive",
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [
-        .library(name: "Corecursive Macro", targets: ["Corecursive Macro"])
+        .library(name: "Corecursive", targets: ["Corecursive"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/algebra", branch: "main"),
@@ -15,32 +15,25 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
     targets: [
-        .target(
-            name: "Corecursive Macro Core",
+        .macro(
+            name: "Corecursive Macro",
             dependencies: [
                 .product(name: "Type Algebra Syntax", package: "algebra"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-            ]
-        ),
-        .macro(
-            name: "Corecursive Macro Plugin",
-            dependencies: [
-                .target(name: "Corecursive Macro Core"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
             ]
         ),
         .target(
-            name: "Corecursive Macro",
-            dependencies: [.target(name: "Corecursive Macro Plugin")]
+            name: "Corecursive",
+            dependencies: [.target(name: "Corecursive Macro")]
         ),
         .testTarget(
-            name: "Corecursive Macro Tests",
+            name: "Corecursive Tests",
             dependencies: [
                 .product(name: "Functor Base Macro", package: "functor"),
-                .target(name: "Corecursive Macro"),
+                .target(name: "Corecursive"),
             ]
         ),
     ],
