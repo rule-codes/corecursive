@@ -6,7 +6,7 @@ public enum Derivation {}
 
 extension Derivation {
     public static func expansion(of declaration: EnumDeclSyntax) -> [DeclSyntax] {
-        do { try Type.Syntax.Recursion.validate(declaration) } catch {
+        do throws(Type.Failure) { try validate(declaration) } catch {
             return [
                 DeclSyntax(
                     stringLiteral: "#error(\(String(reflecting: String(describing: error))))"
@@ -34,4 +34,10 @@ extension Derivation {
         ]
     }
 
+    // WHY: Type Algebra Syntax throws untyped; it throws only Type.Failure.
+    private static func validate(_ declaration: EnumDeclSyntax) throws(Type.Failure) {
+        do { try Type.Syntax.Recursion.validate(declaration) } catch {
+            throw (error as? Type.Failure) ?? Type.Failure(String(describing: error))
+        }
+    }
 }
