@@ -6,7 +6,7 @@ public enum Derivation {}
 
 extension Derivation {
     public static func expansion(of declaration: EnumDeclSyntax) -> [DeclSyntax] {
-        do { try Algebra.Shape.Syntax.Recursion.validate(declaration) } catch {
+        do throws(Algebra.Shape.Failure) { try validate(declaration) } catch {
             return [
                 DeclSyntax(
                     stringLiteral: "#error(\(String(reflecting: String(describing: error))))"
@@ -34,4 +34,10 @@ extension Derivation {
         ]
     }
 
+    // WHY: Algebra Shape Macro Support throws untyped; it throws only Algebra.Shape.Failure.
+    private static func validate(_ declaration: EnumDeclSyntax) throws(Algebra.Shape.Failure) {
+        do { try Algebra.Shape.Syntax.Recursion.validate(declaration) } catch {
+            throw (error as? Algebra.Shape.Failure) ?? Algebra.Shape.Failure(String(describing: error))
+        }
+    }
 }
