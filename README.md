@@ -1,6 +1,6 @@
 # corecursive
 
-Use this package when you need to build values of a recursive enum one layer at a time from its base functor, so that unfolds such as anamorphisms can construct it. Start from the `@Corecursive` macro: put it on the recursive enum next to `@FunctorBase`, and it adds a static `embed` that turns one `Base<Self>` layer into `Self`. To take a value apart instead, use swift-recursive; when an enum needs both directions, use swift-birecursive on its enclosing namespace.
+Use this package when you need to build values of a recursive enum one layer at a time from its base functor, so that unfolds such as anamorphisms can construct it. Start from the `@Corecursive` macro: put it on the recursive enum next to `@FunctorBase`, and it adds a static `embed` that turns one `Base<Self>` layer into `Self`. To take a value apart instead, use recursive; when an enum needs both directions, use birecursive on its enclosing namespace.
 
 ## Laws
 
