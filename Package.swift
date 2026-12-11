@@ -33,7 +33,10 @@ let package = Package(
             name: "Corecursive Tests",
             dependencies: [
                 .product(name: "Functor Base Macro", package: "functor"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .target(name: "Corecursive"),
+                .target(name: "Corecursive Macro"),
             ]
         ),
     ],
