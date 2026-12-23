@@ -35,7 +35,7 @@ extension `Derivation Tests` {
         @Test
         func `Corecursive does not create the base functor`() {
             let expansion = `Derivation Tests`.expansion("indirect enum List { case end\n case cell(Int, List) }")
-            #expect(expansion.contains("static func embed(_ base: Base<Self>) -> Self"))
+            #expect(expansion.contains("static func embed(_ base: Self.Base<Self>) -> Self"))
             #expect(!expansion.contains("enum Base"))
             #expect(!expansion.contains("typealias Base"))
         }
