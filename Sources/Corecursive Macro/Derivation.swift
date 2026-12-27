@@ -12,11 +12,7 @@ extension Derivation {
         do throws(Algebra.Shape.Failure) {
             try Algebra.Shape.Syntax.Recursion.validate(declaration, in: lexicalContext)
         } catch {
-            return [
-                DeclSyntax(
-                    stringLiteral: "#error(\(String(reflecting: String(describing: error))))"
-                )
-            ]
+            return [parsed("#error(\(String(reflecting: String(describing: error))))")]
         }
         let access = Algebra.Shape.Syntax.Recursion.access(of: declaration, in: lexicalContext)
         let branches = Algebra.Shape.Syntax.Recursion.elements(of: declaration)
@@ -25,13 +21,17 @@ extension Derivation {
         let body = branches.isEmpty ? "" : "switch base {\n\(branches.joined(separator: "\n"))\n}"
 
         return [
-            """
-            \(raw: access)static func embed(_ base: Self.Base<Self>) -> Self {
-                \(raw: body)
-            }
-            """
+            parsed(
+                """
+                \(access)static func embed(_ base: Self.Base<Self>) -> Self {
+                    \(body)
+                }
+                """
+            )
         ]
     }
+
+    private static func parsed(_ source: String) -> DeclSyntax { DeclSyntax(stringLiteral: source) }
 
     private static func branch(for element: EnumCaseElementSyntax) -> String {
         let parameters = Algebra.Shape.Syntax.Recursion.parameters(of: element)
