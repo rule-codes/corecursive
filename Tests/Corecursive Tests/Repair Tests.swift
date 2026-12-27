@@ -19,6 +19,15 @@ private enum Impossible {}
 
 @FunctorBase
 @Corecursive
+private indirect enum Upcoming {
+    case current
+    case next(Upcoming)
+    @available(macOS 99, iOS 99, tvOS 99, watchOS 99, visionOS 99, *)
+    case future
+}
+
+@FunctorBase
+@Corecursive
 private enum Removed {
     @available(*, unavailable) case only
 }
@@ -85,7 +94,30 @@ extension `Derivation Tests` {
         @Test
         func `a case that a platform introduces later is made behind its availability`() {
             let expansion = `Derivation Tests`.expansion("enum T { case z\n @available(macOS 99, *) case future }")
-            #expect(expansion.contains("if #available(macOS 99, *) {"), "\(expansion)")
+            #expect(
+                expansion == """
+                    static func embed(_ base: Self.Base<Self>) -> Self {
+                        switch base {
+                    case .z: return .z
+                    case .future:
+                    if #available(macOS 99, *) {
+                        return .future
+                    } else {
+                        fatalError("the case future is not available on this system")
+                    }
+                    }
+                    }
+                    """,
+                "\(expansion)"
+            )
+        }
+
+        @Test
+        func `an enum with a case introduced later embeds its other cases`() {
+            guard case .next(.current) = Upcoming.embed(.next(.current)) else {
+                Issue.record("Expected the next case")
+                return
+            }
         }
 
         @Test
